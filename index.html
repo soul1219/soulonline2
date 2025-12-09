@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>후원 페이지</title>
+
+    <style>
+        html, body { margin: 0; padding: 0; }
+        .footer {
+            width: 100%;
+            background: #1a1a1a;
+            color: #ccc;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 14px;
+            position: fixed;
+            bottom: -60px;
+            left: 0;
+        }
+        .footer a { color: #999; text-decoration: none; }
+
+        @font-face {
+            font-family: "NeoFont";
+            src: url("neo.ttf") format("truetype");
+        }
+
+        body {
+            height: 100vh;
+            background: url("background.png") no-repeat center center/cover;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: "NeoFont", sans-serif;
+        }
+
+        .glow {
+            color: #FFFFFF;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ffea8a, 0 0 10px #fff7c2;
+        }
+
+        .navbar {
+            width: 100%;
+            height: 70px;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+
+        .nav-menu { list-style: none; display: flex; gap: 40px; }
+        .nav-menu li a {
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.35s ease;
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+        .nav-menu li a:hover {
+            color: #ffe88b;
+            text-shadow: 0 0 6px #ffe16d, 0 0 12px #ffdf5d;
+            transform: translateY(-3px);
+        }
+        .nav-menu li a.active {
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ffe16d, 0 0 16px #ffd24a;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+            100% { transform: translateY(0); }
+        }
+
+        .box {
+            background: rgba(0,0,0,0.6);
+            padding: 25px 30px;
+            border-radius: 12px;
+            max-width: 420px;
+            margin-top: 80px;
+            text-align: center;
+        }
+
+        .donate-btn, .submit-btn, .back-btn {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .donate-btn { background: #3CB371; color: white; }
+        .submit-btn { background: #4ea1ff; color: white; }
+        .back-btn { background: #555; color: white; }
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <ul class="nav-menu">
+        <li><a id="discordBtn" href="#">디스코드↗️</a></li>
+        <li><a id="donateBtn" class="active" href="#">후원</a></li>
+        <li><a id="helpBtn" href="#">도움말</a></li>
+        <li><a id="contactBtn" href="#">문의</a></li>
+    </ul>
+</header>
+
+<div class="box" id="contentBox"></div>
+
+<!-- 사운드 -->
+<audio id="clickSound" src="click.ogg" preload="auto"></audio>
+<audio id="bellSound" src="bell.ogg" preload="auto"></audio>
+<audio id="silentSound" src="silent.mp3" preload="auto"></audio>
+<audio id="hoverSound" src="bell1.ogg" preload="auto"></audio>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const contentBox = document.getElementById("contentBox");
+    const bellSound  = document.getElementById("bellSound");
+    const silentSound = document.getElementById("silentSound");
+    const hoverSound = document.getElementById("hoverSound");
+
+    let checkTimer = null;
+    let expireTimer = null;
+    const EXPIRE_MS = 180000;
+
+    silentSound.volume = 0;
+    silentSound.play().catch(()=>{});
+
+    function playClickSound() {
+        const s = document.getElementById("clickSound");
+        s.currentTime = 0;
+        s.play().catch(()=>{});
+    }
+
+    function playBellSound() {
+        bellSound.currentTime = 0;
+        bellSound.play().catch(()=>{});
+    }
+
+    function stopTimers() {
+        if (checkTimer) clearInterval(checkTimer);
+        if (expireTimer) clearTimeout(expireTimer);
+        checkTimer = null;
+        expireTimer = null;
+    }
+
+    function setActive(el) {
+        document.querySelectorAll(".nav-menu a").forEach(a => a.classList.remove("active"));
+        el.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-menu a").forEach(a => {
+        a.addEventListener("mouseenter", () => {
+            hoverSound.currentTime = 0;
+            hoverSound.play().catch(()=>{});
+        });
+    });
+
+    function navClick(el, callback) {
+        return () => {
+            playClickSound();
+            setActive(el);
+            callback();
+        };
+    }
+
+    function loadDonateHome() {
+        stopTimers();
+        setActive(donateBtn);
+
+        contentBox.innerHTML = `
+            <h1 class="glow">소울 온라인 후원</h1>
+            <p>24시간 언제든지 계좌이체 후원을 통해 <span style="color: #8fce00;">그린 크리스탈</span>을 충전할 수 있습니다.</p>
+            <p><span style="color: #ff4444;">⚠ 문제 발생시, 디스코드 문의 티켓을 이용해 주세요.</span></p>
+            <button class="donate-btn" id="donateStartBtn">후원하기</button>
+        `;
+
+        document.getElementById("donateStartBtn").onclick = () => {
+            playClickSound();
+
+            bellSound.volume = 0;
+            bellSound.play().then(()=>{
+                bellSound.pause();
+                bellSound.currentTime = 0;
+                bellSound.volume = 1;
+            });
+
+            openDonateForm();
+        };
+    }
+
+    function openDonateForm() {
+        stopTimers();
+        setActive(donateBtn);
+
+        contentBox.innerHTML = `
+            <h1 class="glow">후원 정보 입력</h1>
+
+            <input type="text" id="nickname" class="input-field" placeholder="마인크래프트 닉네임">
+            <input type="number" id="amount" class="input-field" placeholder="후원 금액 (원)">
+            <input type="text" id="payer" class="input-field" placeholder="입금자명 (한글만 가능)">
+
+            <button class="submit-btn" id="submitDonateBtn">확인</button>
+            <button class="back-btn" id="backDonateBtn">뒤로가기</button>
+
+            <p style="color:#ff4444;">⚠ 입금자명은 한글만 가능하며, 본인이 입금할 때 이름입니다.</p>
+            <p style="color:#ff4444;">⚠ 마인크래프트 닉네임을 제대로 작성하였는지 확인해 주세요.</p>
+            <p style="color:#ff4444;">⚠ 후원은 1,000원 부터 가능합니다.</p>
+        `;
+
+        document.getElementById("submitDonateBtn").onclick = submitDonation;
+        document.getElementById("backDonateBtn").onclick = loadDonateHome;
+    }
+
+    function submitDonation() {
+        playClickSound();
+
+        const name  = document.getElementById("nickname").value;
+        const amount = Number(document.getElementById("amount").value);
+        const formattedAmount = amount.toLocaleString();;
+        let payer = document.getElementById("payer").value;
+
+        const hangulOnly = /^[가-힣]+$/;
+
+        if (!name || !amount || !payer)
+            return alert("모든 값을 입력해주세요.");
+
+        if (amount < 1000)
+            return alert("후원은 1,000원 이상 가능합니다.");
+
+        if (amount < 0)
+            return alert("금액은 음수가 될 수 없습니다.");
+
+        if (!hangulOnly.test(payer))
+            return alert("입금자명은 한글만 입력할 수 있습니다.");
+
+        if (!confirm(`닉네임: ${name}
+금액: ${formattedAmount}원\n입금자명: ${payer}\n이 맞으시다면 확인 버튼을 눌러주세요.`))
+            return;
+
+        const code = payer;
+
+        fetch("https://unhurtful-mathilde-nonvolatilizable.ngrok-free.dev/register_donation", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ nickname: name, amount: amount, code: code })
+        });
+
+        contentBox.innerHTML = `
+            <h1 class="glow">입금 안내</h1>
+            <p><span class="glow">입금자명:</span> ${payer}</p>
+            <p><span class="glow">입금 금액:</span> ${formattedAmount}원</p>
+            <p><span class="glow">입금 계좌:</span> 토스뱅크 1000-28890-1252 정재헌</p>
+            <p style="color:#ff4444;">⚠ 은행 입금자명을 반드시 동일하게 입력해야 자동 확인됩니다.</p>
+            <p><span style="color: #ff4444;">⚠ 3분 내 미입금 시 자동 취소됩니다.</span></p>
+            <p><span style="color: #ff4444;">⚠ 어떠한 이유에서든 입금을 하였으나 충전이 되지 않을경우, 디스코드 문의해 주시길 바랍니다.</span></p>
+            <button class="back-btn" id="cancelBtn">취소하고 뒤로가기</button>
+        `;
+
+        document.getElementById("cancelBtn").onclick = loadDonateHome;
+
+        checkTimer = setInterval(() => {
+            fetch("https://unhurtful-mathilde-nonvolatilizable.ngrok-free.dev/check_code", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "done") {
+                    stopTimers();
+                    playBellSound();
+                    alert("입금이 확인되었습니다!");
+                    loadDonateHome();
+                }
+            });
+        }, 3000);
+
+        expireTimer = setTimeout(() => {
+            stopTimers();
+            alert("3분이 지나 자동 취소되었습니다.");
+            loadDonateHome();
+        }, EXPIRE_MS);
+    }
+
+    const donateBtn = document.getElementById("donateBtn");
+    const helpBtn = document.getElementById("helpBtn");
+    const contactBtn = document.getElementById("contactBtn");
+    const discordBtn = document.getElementById("discordBtn");
+
+    document.querySelectorAll(".nav-menu a").forEach(a => {
+        a.addEventListener("click", e => e.preventDefault());
+    });
+
+    donateBtn.onclick  = navClick(donateBtn, loadDonateHome);
+    helpBtn.onclick = navClick(helpBtn, () => {
+        contentBox.innerHTML = `
+            <h1 class='glow'>도움말</h1>
+            <p style="margin-top:10px;">📌 이 페이지는 후원 관련 정보를 안내합니다.</p>
+            <p><span class="glow">1.</span> 후원은 1,000원 이상부터 가능합니다.</p>
+            <p><span class="glow">2.</span> 후원 진행시 3분 이내로 입금을 완료해야 정상 처리됩니다.</p>
+            <p><span class="glow">3.</span> 24시간 언제든지 자동으로 후원 처리를 진행하실 수 있습니다.</p>
+            <p><span class="glow">4.</span> 문제 발생시 디스코드 문의 티켓을 이용해 주세요.</p>
+            <p><span class="glow">5.</span> 후원 진행시 반드시 닉네임,입금자명,금액을 한번 더 확인하세요.</p>
+            <p><span class="glow">6.</span> 문화상품권 후원은 관리자에게 별도로 진행하셔야 합니다.</p>
+        `;
+    });
+    contactBtn.onclick = navClick(contactBtn, () => {
+        contentBox.innerHTML = `
+            <h1 class='glow'>문의</h1>
+            <p><span class="glow">1.</span> 문제 발생시 디스코드 문의 티켓을 통해 문의가 가능합니다.</p>
+            <p><span class="glow">2.</span> 후원 관련 문제는 <span class="glow">GUMSAM_</span>만 가능하며, 그 외에는 가능하지 않습니다.</p>
+            <p><span class="glow">3.</span> 상황에 따라 문의 답변까지 시간이 걸릴 수 있습니다.</p>
+        `;
+    });
+
+    discordBtn.onclick = () => {
+        playClickSound();
+        window.open("https://discord.gg/EPgxAuUtJE", "_blank");
+    };
+
+    loadDonateHome();
+});
+</script>
+
+<div class="footer">
+  상호명 Soul Online | 대표 정재헌 | 사업자등록번호 214-42-01312 | 연락처 de38002@naver.com<br>
+  © 2025 Soul Online. All Rights Reserved. | Designed by 검삼
+</div>
+
+</body>
+</html>
