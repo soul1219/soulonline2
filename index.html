@@ -1,169 +1,507 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>후원 페이지</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소울 온라인 후원</title>
     <style>
-        html, body { margin: 0; padding: 0; }
-        .footer {
-            width: 100%;
-            background: #1a1a1a;
-            color: #ccc;
-            text-align: center;
-            padding: 20px 0;
-            font-size: 14px;
-            position: fixed;
-            bottom: -60px;
-            left: 0;
-        }
-        .footer a { color: #999; text-decoration: none; }
-
         @font-face {
             font-family: "NeoFont";
             src: url("neo.ttf") format("truetype");
+            font-display: swap;
         }
 
+        :root {
+            --bg: #0c0e13;
+            --surface: rgba(16, 19, 27, 0.86);
+            --surface-2: #191d28;
+            --border: #2a3040;
+            --text: #eef1f7;
+            --muted: #98a2b8;
+            --green: #2ebd74;
+            --green-hover: #26a866;
+            --green-text: #7ee39b;
+            --gold: #f0c259;
+            --danger: #f06060;
+            --danger-bg: rgba(240, 96, 96, 0.1);
+            --danger-border: rgba(240, 96, 96, 0.28);
+            --blue: #4690f5;
+            --blue-hover: #357ee3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: "NeoFont", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 렉 0% 정적 배경 (CSS blur 완전 제거 · background.png 선명 노출) */
         body {
-            height: 100vh;
-            background: url("background.png") no-repeat center center/cover;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            background: #0c0e13 url("background.png") no-repeat center center / cover;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
             align-items: center;
-            color: white;
-            font-family: "NeoFont", sans-serif;
+            justify-content: center;
+            padding: 28px 16px 36px;
+            background: rgba(10, 12, 18, 0.35);
         }
 
-        .glow {
-            color: #FFFFFF;
-            font-weight: bold;
-            text-shadow: 0 0 8px #ffea8a, 0 0 10px #fff7c2;
-        }
-
+        /* 상단 내비게이션 */
         .navbar {
             width: 100%;
-            height: 70px;
-            background: rgba(0, 0, 0, 0.6);
+            height: 60px;
+            background: rgba(12, 14, 20, 0.92);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-inner {
+            max-width: 960px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
             display: flex;
             align-items: center;
-            padding: 0 40px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 999;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        .nav-menu { list-style: none; display: flex; gap: 40px; }
+        .brand {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .nav-menu li a {
-            color: white;
-            cursor: pointer;
-            font-size: 18px;
+            display: inline-block;
+            color: var(--muted);
+            font-size: 14px;
             text-decoration: none;
-            transition: all 0.35s ease;
-            padding: 4px 6px;
-            border-radius: 6px;
-        }
-        .nav-menu li a:hover {
-            color: #ffe88b;
-            text-shadow: 0 0 6px #ffe16d, 0 0 12px #ffdf5d;
-            transform: translateY(-3px);
-        }
-        .nav-menu li a.active {
-            color: #ffd700;
-            font-weight: bold;
-            text-shadow: 0 0 10px #ffe16d, 0 0 16px #ffd24a;
-            animation: float 2s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
-            100% { transform: translateY(0); }
-        }
-
-        .box {
-            background: rgba(0,0,0,0.6);
-            padding: 25px 30px;
-            border-radius: 12px;
-            max-width: 420px;
-            margin-top: 80px;
-            text-align: center;
-        }
-
-        .donate-btn, .submit-btn, .back-btn {
-            width: 100%;
-            padding: 12px 20px;
-            border-radius: 10px;
-            border: none;
-            font-size: 18px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
             cursor: pointer;
-            margin-top: 12px;
+            white-space: nowrap;
         }
 
-        .donate-btn { background: #3CB371; color: white; }
-        .submit-btn { background: #4ea1ff; color: white; }
-        .back-btn { background: #555; color: white; }
+        .nav-menu li a:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-menu li a.active {
+            color: var(--gold);
+            background: rgba(240, 194, 89, 0.1);
+            border-color: rgba(240, 194, 89, 0.28);
+            font-weight: 700;
+        }
+
+        /* 본문 카드 */
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px 26px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .crystal {
+            color: var(--green-text);
+            font-weight: 700;
+        }
+
+        .notice {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #ffb4b4;
+            margin-top: 14px;
+            text-align: left;
+        }
+
+        .notice p + p {
+            margin-top: 4px;
+        }
+
+        /* 폼 */
+        .field {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
 
         .input-field {
             width: 100%;
-            padding: 10px;
-            border-radius: 8px;
+            height: 44px;
+            padding: 0 13px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: #10131b;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--blue);
+        }
+
+        .input-field::placeholder {
+            color: #5e677c;
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 7px;
+        }
+
+        .chip-btn {
+            height: 32px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+        }
+
+        .chip-btn:hover {
+            background: #232838;
+            color: var(--text);
+            border-color: #3d465e;
+        }
+
+        /* 버튼 */
+        .btn {
+            width: 100%;
+            height: 46px;
+            border-radius: 10px;
             border: none;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
             margin-top: 10px;
+            transition: background-color 0.15s ease, transform 0.08s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-green {
+            background: var(--green);
+            color: #ffffff;
+        }
+
+        .btn-green:hover {
+            background: var(--green-hover);
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: #ffffff;
+        }
+
+        .btn-blue:hover {
+            background: var(--blue-hover);
+        }
+
+        .btn-gray {
+            background: #252a38;
+            color: #cfd6e6;
+            border: 1px solid var(--border);
+        }
+
+        .btn-gray:hover {
+            background: #2e3445;
+        }
+
+        /* 입금 안내 표 */
+        .info-panel {
+            background: #10131b;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 14px 16px;
+            margin: 14px 0;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-row:first-child {
+            padding-top: 0;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .info-val {
+            color: #ffffff;
+            font-weight: 700;
+            text-align: right;
+            word-break: keep-all;
+        }
+
+        .info-val.gold {
+            color: var(--gold);
+        }
+
+        .copy-btn {
+            margin-left: 8px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            border: 1px solid #384158;
+            background: #1e2331;
+            color: var(--text);
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #2a3144;
+        }
+
+        .timer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: rgba(240, 194, 89, 0.1);
+            border: 1px solid rgba(240, 194, 89, 0.28);
+            color: var(--gold);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* 도움말 / 문의 리스트 */
+        .guide-list {
+            list-style: none;
+            text-align: left;
+            margin-top: 12px;
+        }
+
+        .guide-list li {
+            display: flex;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #d6dceb;
+        }
+
+        .guide-list li:last-child {
+            border-bottom: none;
+        }
+
+        .guide-num {
+            color: var(--gold);
+            font-weight: 700;
+            min-width: 18px;
+        }
+
+        .highlight {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* 하단 푸터 */
+        .footer {
+            width: 100%;
+            background: rgba(11, 13, 19, 0.95);
+            border-top: 1px solid var(--border);
+            color: #7c869c;
+            text-align: center;
+            padding: 16px 16px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 520px) {
+            .nav-inner {
+                padding: 0 12px;
+            }
+            .brand {
+                display: none;
+            }
+            .nav-menu {
+                width: 100%;
+                justify-content: space-between;
+                gap: 4px;
+            }
+            .nav-menu li a {
+                font-size: 13px;
+                padding: 7px 9px;
+            }
+            .card {
+                padding: 22px 18px;
+            }
+            .card-title {
+                font-size: 20px;
+            }
+            .info-row {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
 <body>
 
 <header class="navbar">
-    <ul class="nav-menu">
-        <li><a id="discordBtn" href="#">디스코드↗️</a></li>
-        <li><a id="donateBtn" class="active" href="#">후원</a></li>
-        <li><a id="helpBtn" href="#">도움말</a></li>
-        <li><a id="contactBtn" href="#">문의</a></li>
-    </ul>
+    <div class="nav-inner">
+        <div class="brand">SOUL <span>ONLINE</span></div>
+        <ul class="nav-menu">
+            <li><a id="discordBtn" href="#">디스코드 ↗</a></li>
+            <li><a id="donateBtn" class="active" href="#">후원</a></li>
+            <li><a id="helpBtn" href="#">도움말</a></li>
+            <li><a id="contactBtn" href="#">문의</a></li>
+        </ul>
+    </div>
 </header>
 
-<div class="box" id="contentBox"></div>
+<main class="main">
+    <div class="card" id="contentBox"></div>
+</main>
+
+<footer class="footer">
+    상호명 Soul Online | 대표 정재헌 | 사업자등록번호 214-42-01312 | 연락처 de38002@naver.com<br>
+    © 2025 Soul Online. All Rights Reserved. | Designed by 검삼
+</footer>
 
 <!-- 사운드 -->
 <audio id="clickSound" src="click.ogg" preload="auto"></audio>
 <audio id="bellSound" src="bell.ogg" preload="auto"></audio>
-<audio id="silentSound" src="silent.mp3" preload="auto"></audio>
 <audio id="hoverSound" src="bell1.ogg" preload="auto"></audio>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-
-    const contentBox = document.getElementById("contentBox");
-    const bellSound  = document.getElementById("bellSound");
-    const silentSound = document.getElementById("silentSound");
-    const hoverSound = document.getElementById("hoverSound");
-
-    let checkTimer = null;
-    let expireTimer = null;
+    const API_BASE = "https://unhurtful-mathilde-nonvolatilizable.ngrok-free.dev";
+    const ACCOUNT_NUM = "1000-28890-1252";
     const EXPIRE_MS = 180000;
 
-    silentSound.volume = 0;
-    silentSound.play().catch(()=>{});
+    const contentBox = document.getElementById("contentBox");
+    const clickSound = document.getElementById("clickSound");
+    const bellSound  = document.getElementById("bellSound");
+    const hoverSound = document.getElementById("hoverSound");
+
+    const donateBtn  = document.getElementById("donateBtn");
+    const helpBtn    = document.getElementById("helpBtn");
+    const contactBtn = document.getElementById("contactBtn");
+    const discordBtn = document.getElementById("discordBtn");
+
+    let checkTimer = null;
+    let countdownTimer = null;
+    let expireTimer = null;
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
     function playClickSound() {
-        const s = document.getElementById("clickSound");
-        s.currentTime = 0;
-        s.play().catch(()=>{});
+        clickSound.currentTime = 0;
+        clickSound.play().catch(() => {});
     }
 
     function playBellSound() {
         bellSound.currentTime = 0;
-        bellSound.play().catch(()=>{});
+        bellSound.play().catch(() => {});
     }
 
     function stopTimers() {
         if (checkTimer) clearInterval(checkTimer);
+        if (countdownTimer) clearInterval(countdownTimer);
         if (expireTimer) clearTimeout(expireTimer);
         checkTimer = null;
+        countdownTimer = null;
         expireTimer = null;
     }
 
@@ -173,15 +511,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.querySelectorAll(".nav-menu a").forEach(a => {
+        a.addEventListener("click", e => e.preventDefault());
         a.addEventListener("mouseenter", () => {
             hoverSound.currentTime = 0;
-            hoverSound.play().catch(()=>{});
+            hoverSound.play().catch(() => {});
         });
     });
 
     function navClick(el, callback) {
         return () => {
             playClickSound();
+            stopTimers();
             setActive(el);
             callback();
         };
@@ -192,23 +532,27 @@ document.addEventListener("DOMContentLoaded", () => {
         setActive(donateBtn);
 
         contentBox.innerHTML = `
-            <h1 class="glow">소울 온라인 후원</h1>
-            <p>24시간 언제든지 계좌이체 후원을 통해 <span style="color: #8fce00;">그린 크리스탈</span>을 충전할 수 있습니다.</p>
-            <p><span style="color: #ff4444;">⚠ 문제 발생시, 디스코드 문의 티켓을 이용해 주세요.</span></p>
-            <p><span style="color: #ff4444;">⚠ 현재 진행 중인 후원 이벤트는 인게임에서 </span><span class="glow">/이벤트</span><span style="color: #ff4444;">를 통해 확인해 주세요!</span></p>
-            <button class="donate-btn" id="donateStartBtn">후원하기</button>
+            <h1 class="card-title">소울 온라인 후원</h1>
+            <p class="card-desc">
+                24시간 언제든지 계좌이체 후원을 통해<br>
+                <span class="crystal">그린 크리스탈</span>을 자동으로 충전할 수 있습니다.
+            </p>
+            <button class="btn btn-green" id="donateStartBtn">후원하기</button>
+            <div class="notice">
+                <p>⚠ 문제 발생 시 디스코드 문의 티켓을 이용해 주세요.</p>
+            </div>
         `;
 
         document.getElementById("donateStartBtn").onclick = () => {
             playClickSound();
-
             bellSound.volume = 0;
-            bellSound.play().then(()=>{
+            bellSound.play().then(() => {
                 bellSound.pause();
                 bellSound.currentTime = 0;
                 bellSound.volume = 1;
+            }).catch(() => {
+                bellSound.volume = 1;
             });
-
             openDonateForm();
         };
     }
@@ -218,86 +562,173 @@ document.addEventListener("DOMContentLoaded", () => {
         setActive(donateBtn);
 
         contentBox.innerHTML = `
-            <h1 class="glow">후원 정보 입력</h1>
+            <h1 class="card-title">후원 정보 입력</h1>
 
-            <input type="text" id="nickname" class="input-field" placeholder="마인크래프트 닉네임">
-            <input type="number" id="amount" class="input-field" placeholder="후원 금액 (원)">
-            <input type="text" id="payer" class="input-field" placeholder="입금자명 (한글만 가능)">
+            <div class="field">
+                <label for="nickname">실제 마인크래프트 닉네임(영문)</label>
+                <input type="text" id="nickname" class="input-field" placeholder="실제 마인크래프트 닉네임(영문)" autocomplete="off">
+            </div>
 
-            <button class="submit-btn" id="submitDonateBtn">확인</button>
-            <button class="back-btn" id="backDonateBtn">뒤로가기</button>
+            <div class="field">
+                <label for="amount">후원 금액 (원)</label>
+                <input type="number" id="amount" class="input-field" placeholder="1,000원 이상 입력" min="1000" step="1000">
+                <div class="quick-amounts">
+                    <button type="button" class="chip-btn" data-add="1000">+1,000</button>
+                    <button type="button" class="chip-btn" data-add="5000">+5,000</button>
+                    <button type="button" class="chip-btn" data-add="10000">+10,000</button>
+                    <button type="button" class="chip-btn" data-add="50000">+50,000</button>
+                </div>
+            </div>
 
-            <p style="color:#ff4444;">⚠ 입금자명은 한글만 가능하며, 본인이 입금할 때 이름입니다.</p>
-            <p style="color:#ff4444;">⚠ 마인크래프트 닉네임을 제대로 작성하였는지 확인해 주세요.</p>
-            <p style="color:#ff4444;">⚠ 후원은 1,000원 부터 가능합니다.</p>
+            <div class="field">
+                <label for="payer">입금자명 (한글만 가능)</label>
+                <input type="text" id="payer" class="input-field" placeholder="실제 입금할 계좌 예금주명" autocomplete="off">
+            </div>
+
+            <button class="btn btn-blue" id="submitDonateBtn">확인</button>
+            <button class="btn btn-gray" id="backDonateBtn">뒤로가기</button>
+
+            <div class="notice">
+                <p>⚠ 입금자명은 한글만 가능하며, 본인이 입금할 때 이름입니다.</p>
+                <p>⚠ 마인크래프트 닉네임을 정확히 작성했는지 확인해 주세요.</p>
+                <p>⚠ 후원은 1,000원부터 가능합니다.</p>
+            </div>
         `;
 
+        const amountInput = document.getElementById("amount");
+        contentBox.querySelectorAll(".chip-btn").forEach(btn => {
+            btn.onclick = () => {
+                playClickSound();
+                const cur = Math.max(0, Math.floor(Number(amountInput.value) || 0));
+                amountInput.value = cur + Number(btn.dataset.add);
+            };
+        });
+
         document.getElementById("submitDonateBtn").onclick = submitDonation;
-        document.getElementById("backDonateBtn").onclick = loadDonateHome;
+        document.getElementById("backDonateBtn").onclick = () => {
+            playClickSound();
+            loadDonateHome();
+        };
     }
 
     function submitDonation() {
         playClickSound();
 
-        const name  = document.getElementById("nickname").value;
-        const amount = Number(document.getElementById("amount").value);
-        const formattedAmount = amount.toLocaleString();;
-        let payer = document.getElementById("payer").value;
+        const name   = document.getElementById("nickname").value.trim();
+        const rawAmt = Number(document.getElementById("amount").value);
+        const amount = Math.floor(rawAmt);
+        const payer  = document.getElementById("payer").value.trim();
 
         const hangulOnly = /^[가-힣]+$/;
 
-        if (!name || !amount || !payer)
+        if (!name || !rawAmt || !payer)
             return alert("모든 값을 입력해주세요.");
 
-        if (amount < 1000)
-            return alert("후원은 1,000원 이상 가능합니다.");
-
-        if (amount < 0)
-            return alert("금액은 음수가 될 수 없습니다.");
+        if (!Number.isFinite(rawAmt) || rawAmt !== amount || amount < 1000)
+            return alert("후원은 1,000원 이상의 정수로 가능합니다.");
 
         if (!hangulOnly.test(payer))
             return alert("입금자명은 한글만 입력할 수 있습니다.");
 
-        if (!confirm(`닉네임: ${name}
-금액: ${formattedAmount}원\n입금자명: ${payer}\n이 맞으시다면 확인 버튼을 눌러주세요.`))
+        const formattedAmount = amount.toLocaleString();
+        if (!confirm(`닉네임: ${name}\n금액: ${formattedAmount}원\n입금자명: ${payer}\n\n이 내용이 맞으시다면 확인 버튼을 눌러주세요.`))
             return;
 
         const code = payer;
 
-        fetch("https://unhurtful-mathilde-nonvolatilizable.ngrok-free.dev/register_donation", {
+        fetch(`${API_BASE}/register_donation`, {
             method: "POST",
-            headers: {"Content-Type":"application/json"},
+            headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true"
+            },
             body: JSON.stringify({ nickname: name, amount: amount, code: code })
-        });
+        }).catch(() => {});
+
+        const safePayer = escapeHtml(payer);
+        const safeName  = escapeHtml(name);
 
         contentBox.innerHTML = `
-            <h1 class="glow">입금 안내</h1>
-            <p><span class="glow">입금자명:</span> ${payer}</p>
-            <p><span class="glow">입금 금액:</span> ${formattedAmount}원</p>
-            <p><span class="glow">입금 계좌:</span> 토스뱅크 1000-2890-1252 정재헌</p>
-            <p style="color:#ff4444;">⚠ 은행 입금자명을 반드시 동일하게 입력해야 자동 확인됩니다.</p>
-            <p><span style="color: #ff4444;">⚠ 3분 내 미입금 시 자동 취소됩니다.</span></p>
-            <p><span style="color: #ff4444;">⚠ 어떠한 이유에서든 입금을 하였으나 충전이 되지 않을경우, 디스코드 문의해 주시길 바랍니다.</span></p>
-            <button class="back-btn" id="cancelBtn">취소하고 뒤로가기</button>
+            <h1 class="card-title">입금 안내</h1>
+            <div class="timer-bar">남은 입금 확인 시간: <span id="remainTime">03:00</span></div>
+
+            <div class="info-panel">
+                <div class="info-row">
+                    <span class="info-label">마인크래프트 닉네임</span>
+                    <span class="info-val">${safeName}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">입금자명</span>
+                    <span class="info-val">${safePayer}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">입금 금액</span>
+                    <span class="info-val gold">${formattedAmount}원</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">입금 계좌</span>
+                    <span class="info-val">
+                        토스뱅크 ${ACCOUNT_NUM} 정재헌
+                        <button type="button" class="copy-btn" id="copyAccBtn">복사</button>
+                    </span>
+                </div>
+            </div>
+
+            <div class="notice">
+                <p>⚠ 은행 입금자명을 반드시 동일하게 입력해야 자동 확인됩니다.</p>
+                <p>⚠ 3분 내 미입금 시 자동 취소됩니다.</p>
+                <p>⚠ 입금 후 충전이 되지 않을 경우 디스코드로 문의해 주세요.</p>
+            </div>
+
+            <button class="btn btn-gray" id="cancelBtn">취소하고 뒤로가기</button>
         `;
 
-        document.getElementById("cancelBtn").onclick = loadDonateHome;
+        const copyBtn = document.getElementById("copyAccBtn");
+        copyBtn.onclick = () => {
+            playClickSound();
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(ACCOUNT_NUM).then(() => {
+                    copyBtn.textContent = "복사됨!";
+                    setTimeout(() => { copyBtn.textContent = "복사"; }, 1500);
+                }).catch(() => {});
+            }
+        };
+
+        document.getElementById("cancelBtn").onclick = () => {
+            playClickSound();
+            loadDonateHome();
+        };
+
+        const endAt = Date.now() + EXPIRE_MS;
+        const remainEl = document.getElementById("remainTime");
+        countdownTimer = setInterval(() => {
+            const leftSec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+            const m = String(Math.floor(leftSec / 60)).padStart(2, "0");
+            const s = String(leftSec % 60).padStart(2, "0");
+            if (remainEl) remainEl.textContent = `${m}:${s}`;
+        }, 1000);
 
         checkTimer = setInterval(() => {
-            fetch("https://unhurtful-mathilde-nonvolatilizable.ngrok-free.dev/check_code", {
+            fetch(`${API_BASE}/check_code`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code: code })
+                cache: "no-store",
+                headers: {
+                    "Content-Type": "application/json",
+                    "ngrok-skip-browser-warning": "true"
+                },
+                body: JSON.stringify({ code: code, amount: amount, nickname: name })
             })
             .then(r => r.json())
             .then(data => {
-                if (data.status === "done") {
+                const st = String((data && data.status) || "").toLowerCase();
+                if (st === "done" || st === "completed" || st === "paid" || st === "success" || (data && (data.done === true || data.paid === true))) {
                     stopTimers();
                     playBellSound();
                     alert("입금이 확인되었습니다!");
                     loadDonateHome();
                 }
-            });
+            })
+            .catch(() => {});
         }, 3000);
 
         expireTimer = setTimeout(() => {
@@ -307,50 +738,48 @@ document.addEventListener("DOMContentLoaded", () => {
         }, EXPIRE_MS);
     }
 
-    const donateBtn = document.getElementById("donateBtn");
-    const helpBtn = document.getElementById("helpBtn");
-    const contactBtn = document.getElementById("contactBtn");
-    const discordBtn = document.getElementById("discordBtn");
+    donateBtn.onclick = navClick(donateBtn, loadDonateHome);
 
-    document.querySelectorAll(".nav-menu a").forEach(a => {
-        a.addEventListener("click", e => e.preventDefault());
-    });
-
-    donateBtn.onclick  = navClick(donateBtn, loadDonateHome);
     helpBtn.onclick = navClick(helpBtn, () => {
         contentBox.innerHTML = `
-            <h1 class='glow'>도움말</h1>
-            <p style="margin-top:10px;">📌 이 페이지는 후원 관련 정보를 안내합니다.</p>
-            <p><span class="glow">1.</span> 후원은 1,000원 이상부터 가능합니다.</p>
-            <p><span class="glow">2.</span> 후원 진행시 3분 이내로 입금을 완료해야 정상 처리됩니다.</p>
-            <p><span class="glow">3.</span> 24시간 언제든지 자동으로 후원 처리를 진행하실 수 있습니다.</p>
-            <p><span class="glow">4.</span> 문제 발생시 디스코드 문의 티켓을 이용해 주세요.</p>
-            <p><span class="glow">5.</span> 후원 진행시 반드시 닉네임,입금자명,금액을 한번 더 확인하세요.</p>
-            <p><span class="glow">6.</span> 문화상품권 후원은 관리자에게 별도로 진행하셔야 합니다.</p>
+            <h1 class="card-title">도움말</h1>
+            <p class="card-desc">후원 진행 전 아래 안내 사항을 확인해 주세요.</p>
+            <ul class="guide-list">
+                <li><span class="guide-num">1.</span><span>후원은 1,000원 이상부터 가능합니다.</span></li>
+                <li><span class="guide-num">2.</span><span>후원 진행 시 3분 이내로 입금을 완료해야 정상 처리됩니다.</span></li>
+                <li><span class="guide-num">3.</span><span>24시간 언제든지 자동으로 후원 처리를 진행하실 수 있습니다.</span></li>
+                <li><span class="guide-num">4.</span><span>문제 발생 시 디스코드 문의 티켓을 이용해 주세요.</span></li>
+                <li><span class="guide-num">5.</span><span>후원 진행 시 반드시 닉네임, 입금자명, 금액을 한 번 더 확인하세요.</span></li>
+                <li><span class="guide-num">6.</span><span>문화상품권 후원은 관리자에게 별도로 진행하셔야 합니다.</span></li>
+            </ul>
         `;
     });
+
     contactBtn.onclick = navClick(contactBtn, () => {
         contentBox.innerHTML = `
-            <h1 class='glow'>문의</h1>
-            <p><span class="glow">1.</span> 문제 발생시 디스코드 문의 티켓을 통해 문의가 가능합니다.</p>
-            <p><span class="glow">2.</span> 후원 관련 문제는 <span class="glow">GUMSAM_</span>만 가능하며, 그 외에는 가능하지 않습니다.</p>
-            <p><span class="glow">3.</span> 상황에 따라 문의 답변까지 시간이 걸릴 수 있습니다.</p>
+            <h1 class="card-title">문의</h1>
+            <p class="card-desc">후원 중 문제가 발생하면 아래 경로로 문의해 주세요.</p>
+            <ul class="guide-list">
+                <li><span class="guide-num">1.</span><span>문제 발생 시 디스코드 문의 티켓을 통해 문의가 가능합니다.</span></li>
+                <li><span class="guide-num">2.</span><span>후원 관련 문제는 <span class="highlight">GUMSAM_</span>만 처리 가능하며, 그 외에는 불가능합니다.</span></li>
+                <li><span class="guide-num">3.</span><span>상황에 따라 문의 답변까지 시간이 걸릴 수 있습니다.</span></li>
+            </ul>
+            <button class="btn btn-blue" id="openDiscordContactBtn">디스코드 바로가기 ↗</button>
         `;
+        document.getElementById("openDiscordContactBtn").onclick = () => {
+            playClickSound();
+            window.open("https://discord.gg/EPgxAuUtJE", "_blank", "noopener,noreferrer");
+        };
     });
 
     discordBtn.onclick = () => {
         playClickSound();
-        window.open("https://discord.gg/EPgxAuUtJE", "_blank");
+        window.open("https://discord.gg/EPgxAuUtJE", "_blank", "noopener,noreferrer");
     };
 
     loadDonateHome();
 });
 </script>
-
-<div class="footer">
-  상호명 Soul Online | 대표 정재헌 | 사업자등록번호 214-42-01312 | 연락처 de38002@naver.com<br>
-  © 2025 Soul Online. All Rights Reserved. | Designed by 검삼
-</div>
 
 </body>
 </html>
