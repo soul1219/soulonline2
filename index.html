@@ -538,10 +538,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="crystal">그린 크리스탈</span>을 자동으로 충전할 수 있습니다.
             </p>
             <button class="btn btn-green" id="donateStartBtn">후원하기</button>
+            <button class="btn btn-gray" id="recoverStartBtn">누락 후원 수동복구</button>
             <div class="notice">
+                <p>⚠ 입금했는데 충전되지 않았다면 <b>누락 후원 수동복구</b>를 이용해 주세요.</p>
                 <p>⚠ 문제 발생 시 디스코드 문의 티켓을 이용해 주세요.</p>
             </div>
         `;
+
+        document.getElementById("recoverStartBtn").onclick = () => {
+            playClickSound();
+            openRecoverForm();
+        };
 
         document.getElementById("donateStartBtn").onclick = () => {
             playClickSound();
@@ -609,6 +616,102 @@ document.addEventListener("DOMContentLoaded", () => {
             playClickSound();
             loadDonateHome();
         };
+    }
+
+    // (12-14) 누락 후원 수동복구: 실제 입금자명 + 금액이 누락 입금과 일치하면 적은 닉네임으로 자동 지급
+    function openRecoverForm() {
+        stopTimers();
+        setActive(donateBtn);
+
+        contentBox.innerHTML = `
+            <h1 class="card-title">누락 후원 수동복구</h1>
+            <p class="card-desc">
+                입금은 했지만 입금자명·닉네임 실수 등으로<br>
+                충전되지 않은 후원을 복구합니다.
+            </p>
+
+            <div class="field">
+                <label for="rPayer">실제 입금한 입금자명 (한글)</label>
+                <input type="text" id="rPayer" class="input-field" placeholder="은행 앱에 찍힌 입금자명 그대로" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label for="rNickname">받을 마인크래프트 닉네임(영문)</label>
+                <input type="text" id="rNickname" class="input-field" placeholder="실제 마인크래프트 닉네임(영문)" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label for="rAmount">실제 입금한 금액 (원)</label>
+                <input type="number" id="rAmount" class="input-field" placeholder="입금한 금액 그대로" min="1000" step="1">
+            </div>
+
+            <button class="btn btn-blue" id="submitRecoverBtn">복구 요청</button>
+            <button class="btn btn-gray" id="backRecoverBtn">뒤로가기</button>
+
+            <div class="notice">
+                <p>⚠ 실제로 입금된 입금자명과 금액이 정확히 일치해야 복구됩니다.</p>
+                <p>⚠ 한 번 복구된 입금은 다시 복구할 수 없습니다.</p>
+                <p>⚠ 입금 후 30일 이내만 가능하며, 12월 14일 이전 입금은 디스코드로 문의해 주세요.</p>
+            </div>
+        `;
+
+        document.getElementById("submitRecoverBtn").onclick = submitRecover;
+        document.getElementById("backRecoverBtn").onclick = () => {
+            playClickSound();
+            loadDonateHome();
+        };
+    }
+
+    function submitRecover() {
+        playClickSound();
+
+        const payer  = document.getElementById("rPayer").value.trim();
+        const name   = document.getElementById("rNickname").value.trim();
+        const rawAmt = Number(document.getElementById("rAmount").value);
+        const amount = Math.floor(rawAmt);
+
+        if (!payer || !name || !rawAmt)
+            return alert("모든 값을 입력해주세요.");
+        if (!/^[가-힣 ]+$/.test(payer))
+            return alert("입금자명은 한글만 입력할 수 있습니다.");
+        if (!/^[A-Za-z0-9_]{3,16}$/.test(name))
+            return alert("마인크래프트 닉네임(영문)을 정확히 입력해 주세요.");
+        if (!Number.isFinite(rawAmt) || rawAmt !== amount || amount < 1000)
+            return alert("금액을 정확히 입력해 주세요.");
+        if (!confirm(`입금자명: ${payer}\n금액: ${amount.toLocaleString()}원\n받을 닉네임: ${name}\n\n이 내용으로 복구를 요청할까요?`))
+            return;
+
+        const btn = document.getElementById("submitRecoverBtn");
+        btn.disabled = true;
+        btn.textContent = "확인 중...";
+
+        fetch(`${API_BASE}/recover_donation`, {
+            method: "POST",
+            cache: "no-store",
+            headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true"
+            },
+            body: JSON.stringify({ payer: payer, nickname: name, amount: amount })
+        })
+        .then(r => r.json())
+        .then(data => {
+            const msg = (data && data.message) || "처리 중 문제가 발생했습니다.";
+            if (data && data.status === "ok") {
+                playBellSound();
+                alert(msg);
+                loadDonateHome();
+                return;
+            }
+            alert(msg);
+            btn.disabled = false;
+            btn.textContent = "복구 요청";
+        })
+        .catch(() => {
+            alert("서버와 연결되지 않았습니다. 잠시 후 다시 시도해 주세요.");
+            btn.disabled = false;
+            btn.textContent = "복구 요청";
+        });
     }
 
     function submitDonation() {
